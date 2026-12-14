@@ -11,6 +11,7 @@
 #include <mutex>
 #include <optional>
 #include <string_view>
+#include "mm3d/region.h"
 
 namespace MM3D::NameKeyboard {
 
@@ -265,11 +266,23 @@ inline void SetModifierLayout(ModifierLayout layout) {
 inline void Reset() { std::scoped_lock lock(mutex); keyboard={}; }
 inline View Snapshot() { std::scoped_lock lock(mutex); return keyboard.view; }
 inline bool Open(std::uint32_t owner,unsigned slot) {
-    // Use the emulator's software-keyboard popup instead of the in-game keyboard.
-    // Returning false lets the native EmptyFile branch fall through to swkbd.
-    (void)owner;
-    (void)slot;
-    return false;
+    // Chinese/Japanese builds use the emulator's software-keyboard popup; USA/EU
+    // keep the in-game keyboard (and the native tests keep their behavior).
+    const auto title = Region::active_title.load();
+    if (title != Region::USA && title != Region::Europe) {
+        (void)owner;
+        (void)slot;
+        return false;
+    }
+    std::scoped_lock lock(mutex);
+    if(!ready.load() || slot>=3) return false;
+    keyboard={};keyboard.owner=owner;keyboard.slot=slot;
+    keyboard.view.modifiers=modifier_layout;
+    keyboard.view.from_file_list=true;
+    constexpr std::u16string_view initial=u"Link";
+    std::copy(initial.begin(),initial.end(),keyboard.view.name.begin());
+    keyboard.view.length=initial.size();
+    return true;
 }
 enum class Action { None, SubmitName, ClosePopup, ShowHeader, FocusSlot, RefreshSelection, SelectFile };
 struct InputResult {
