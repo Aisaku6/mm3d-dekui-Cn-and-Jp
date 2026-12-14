@@ -265,15 +265,11 @@ inline void SetModifierLayout(ModifierLayout layout) {
 inline void Reset() { std::scoped_lock lock(mutex); keyboard={}; }
 inline View Snapshot() { std::scoped_lock lock(mutex); return keyboard.view; }
 inline bool Open(std::uint32_t owner,unsigned slot) {
-    std::scoped_lock lock(mutex);
-    if(!ready.load() || slot>=3) return false;
-    keyboard={};keyboard.owner=owner;keyboard.slot=slot;
-    keyboard.view.modifiers=modifier_layout;
-    keyboard.view.from_file_list=true;
-    constexpr std::u16string_view initial=u"Link";
-    std::copy(initial.begin(),initial.end(),keyboard.view.name.begin());
-    keyboard.view.length=initial.size();
-    return true;
+    // Use the emulator's software-keyboard popup instead of the in-game keyboard.
+    // Returning false lets the native EmptyFile branch fall through to swkbd.
+    (void)owner;
+    (void)slot;
+    return false;
 }
 enum class Action { None, SubmitName, ClosePopup, ShowHeader, FocusSlot, RefreshSelection, SelectFile };
 struct InputResult {
