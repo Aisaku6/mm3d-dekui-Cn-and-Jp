@@ -5,30 +5,30 @@
 #include <string>
 #include <string_view>
 namespace MM3D::PromptText {
-struct Entry {std::string_view english,chinese,french,spanish,german,italian;};
+struct Entry {std::string_view english,french,spanish,german,italian,chinese;};
 inline constexpr std::array Entries{
-    Entry{"Change tab","切换菜单","Changer d'onglet","Cambiar pestaña","Reiter wechseln","Cambia scheda"},
-    Entry{"Confirm","确认","Confirmer","Confirmar","Bestätigen","Conferma"},
-    Entry{"Select","选择","Choisir","Elegir","Wählen","Seleziona"},
-    Entry{"Choose","选择","Choisir","Elegir","Wählen","Scegli"},
-    Entry{"Return","返回","Retour","Volver","Zurück","Indietro"},
-    Entry{"Equip to I","装备到 I","Assigner I","Asignar a I","I zuweisen","Assegna a I"},
-    Entry{"Equip to II","装备到 II","Assigner II","Asignar a II","II zuweisen","Assegna a II"},
-    Entry{"Items","道具","Inventaire","Inventario","Inventar","Strumenti"},
-    Entry{"Map","地图","Carte","Mapa","Karte","Mappa"},
-    Entry{"Zoom in","详细","Zoom +","Acercar","Heranzoomen","Zoom +"},
-    Entry{"Zoom out","全体","Zoom -","Alejar","Wegzoomen","Zoom -"},
-    Entry{"View schedule","计划表","Voir horaires","Ver horarios","Zeitplan ansehen","Vedi programmi"},
-    Entry{"View events","事件","Voir l'historique","Ver eventos","Fälle ansehen","Vedi eventi"},
-    Entry{"View map","地图","Carte","Mapa","Karte ansehen","Vedi mappa"},
-    Entry{"Set alarm","闹钟","Alarme","Alarma","Wecker stellen","Imposta sveglia"},
-    Entry{"Schedule details","计划表详情","Détails horaires","Detalles horario","Zeitplandetails","Dettagli programma"},
-    Entry{"Event details","事件详情","Détails","Detalles suceso","Falldetails","Dettagli evento"},
-    Entry{"Songs","乐谱","Chants","Canciones","Lieder","Canzoni"},
-    Entry{"Cancel","取消","Annuler","Cancelar","Abbrechen","Annulla"},
-    Entry{"Move map","移动地图","Déplacer la carte","Mover mapa","Karte bewegen","Sposta mappa"},
-    Entry{"Back","返回","Retour","Volver","Zurück","Indietro"},
-    Entry{"Move cursor","移动光标","Déplacer","Mover cursor","Cursor bewegen","Sposta cursore"},
+    Entry{"Change tab","Changer d'onglet","Cambiar pestaña","Reiter wechseln","Cambia scheda","切换菜单"},
+    Entry{"Confirm","Confirmer","Confirmar","Bestätigen","Conferma","确认"},
+    Entry{"Select","Choisir","Elegir","Wählen","Seleziona","选择"},
+    Entry{"Choose","Choisir","Elegir","Wählen","Scegli","选择"},
+    Entry{"Return","Retour","Volver","Zurück","Indietro","返回"},
+    Entry{"Equip to I","Assigner I","Asignar a I","I zuweisen","Assegna a I","装备到 I"},
+    Entry{"Equip to II","Assigner II","Asignar a II","II zuweisen","Assegna a II","装备到 II"},
+    Entry{"Items","Inventaire","Inventario","Inventar","Strumenti","道具"},
+    Entry{"Map","Carte","Mapa","Karte","Mappa","地图"},
+    Entry{"Zoom in","Zoom +","Acercar","Heranzoomen","Zoom +","详细"},
+    Entry{"Zoom out","Zoom -","Alejar","Wegzoomen","Zoom -","全体"},
+    Entry{"View schedule","Voir horaires","Ver horarios","Zeitplan ansehen","Vedi programmi","计划表"},
+    Entry{"View events","Voir l'historique","Ver eventos","Fälle ansehen","Vedi eventi","事件"},
+    Entry{"View map","Carte","Mapa","Karte ansehen","Vedi mappa","地图"},
+    Entry{"Set alarm","Alarme","Alarma","Wecker stellen","Imposta sveglia","闹钟"},
+    Entry{"Schedule details","Détails horaires","Detalles horario","Zeitplandetails","Dettagli programma","计划表详情"},
+    Entry{"Event details","Détails","Detalles suceso","Falldetails","Dettagli evento","事件详情"},
+    Entry{"Songs","Chants","Canciones","Lieder","Canzoni","乐谱"},
+    Entry{"Cancel","Annuler","Cancelar","Abbrechen","Annulla","取消"},
+    Entry{"Move map","Déplacer la carte","Mover mapa","Karte bewegen","Sposta mappa","移动地图"},
+    Entry{"Back","Retour","Volver","Zurück","Indietro","返回"},
+    Entry{"Move cursor","Déplacer","Mover cursor","Cursor bewegen","Sposta cursore","移动光标"},
 };
 inline constexpr std::string_view Translate(unsigned language,const Entry& e) {
     switch (language) {
