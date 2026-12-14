@@ -1,3 +1,50 @@
+# DekUI CN/JP
+这里是个人的给acg汉化版使用的中文适配的fork
+添加了按键提示文本汉化，汉化版rom适配，部分文本修改，查特贴图错位bug修复
+效果见https://www.bilibili.com/video/BV1FwsD63EWi/?spm_id_from=333.1387.upload.video_card.click和
+https://www.bilibili.com/video/BV1JoyUzeERu/?spm_id_from=333.1387.upload.video_card.click
+jp branchは日本語版です
+詳しい内容は[Youtube](https://m.youtube.com/watch?v=nmvRt46HxEQ&t=27s)で確認できる
+About the fixed bug of tatl's texture:
+DekUI implements widescreen by compressing world draws in clip space:
+wide_scale = (400 / 240) / (16 / 9) = 0.9375
+and then stretching the 4:3 framebuffer to 16:9 in the compositor. Draws that must not be compressed are marked `wide_bypass = true` (`WidescreenProbe::Observe`, `fullscreen_draws` in `presentation.json`, and lens passes).
+The glow around Tatl is a 32×32 IA8 sprite, but its draw matches the same fullscreen/UI signature used by the fullscreen filters, so it gets `wide_bypass = true` and keeps `clip_scale_x = 1.0`. After the compositor stretches the frame to 16:9, the glow ends up offset instead of being compressed with the world.
+Removing the corresponding `fullscreen_draws` entry fixes the glow, but breaks the edges of the fullscreen filters, because the same draw signature is shared.
+#Suggested fix
+In `src/video_core/renderer_vulkan/vk_rasterizer.cpp`, right after:
+```cpp
+wide_bypass |= lens_kind.has_value();
+```
+whitelist only the glow draw by its runtime texture, and clear the bypass for that draw:
+```cpp
+if (wide_bypass && regs.pipeline.num_vertices <= 32) {
+    const auto glow_check = [&](const Pica::TexturingRegs::TextureConfig& cfg,
+                                u32 fmt, bool enabled) {
+        if (!enabled ||
+            fmt != static_cast<u32>(Pica::TexturingRegs::TextureFormat::IA8) ||
+            cfg.width != 32 || cfg.height != 32)
+            return false;
+        const auto ref = memory.GetPhysicalRef(cfg.GetPhysicalAddress());
+        constexpr u32 glow_bytes = 32u * 32u * 2u;
+        if (ref.GetSize() < glow_bytes)
+            return false;
+        const u64 h = Common::CityHash64(
+            reinterpret_cast<const char*>(ref.GetPtr()), glow_bytes);
+        return h == 0x5036B4F571DC3849ULL;
+    };
+    if (glow_check(regs.texturing.texture0,
+                   static_cast<u32>(regs.texturing.texture0_format.Value()),
+                   regs.texturing.main_config.texture0_enable.Value()) ||
+        glow_check(regs.texturing.texture1,
+                   static_cast<u32>(regs.texturing.texture1_format.Value()),
+                   regs.texturing.main_config.texture1_enable.Value()))
+        wide_bypass = false;
+}
+```
+`0x5036B4F571DC3849` is the CityHash64 of the raw 2048-byte (32×32×2) IA8 texture; it is stable across USA/JP/CN. (The filename hash used by custom texture packs is different, so the runtime hash is the reliable key.)
+This only un-bypasses the glow sprite; fullscreen filters and lens passes keep their bypass, so no black bars appear.
+以下是原版描述
 # DekUI
 
 This is a mod to make Majora's Mask 3D fully functional on one screen. In fact, the bottom screen isn't even accessible.
