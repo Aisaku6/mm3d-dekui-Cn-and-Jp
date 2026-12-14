@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """Prepare a fresh portable user directory from game/mm3d.cci and supplied Restoration.
 Never replaces an existing user directory. No keys, ROM or Restoration assets bundled.
 """
@@ -14,11 +14,12 @@ from build_release_assets import build, RESOURCES
 from release_setup import write
 from upgrade_game_resources import NOTEBOOK, QT_CONFIG, READY, RESOURCE_VERSION, checked, publish
 import layout_migration
+CN_HASH = 'b253a25f5a520e5e49180df26a146feab7995b639911f89b6ef560bf28e2640c'
 
 
 def validate(rom):
     expected = json.loads((RESOURCES / 'supported-rom.json').read_text())
-    required = ('Use a complete, decrypted USA or European v1.1 cartridge dump (.cci or .3ds) '
+    required = ('Use a complete, decrypted USA, European or Chinese v1.1 cartridge dump (.cci or .3ds) '
                 'from a game card with v1.1 preinstalled.')
     try:
         actual = probe(rom)
@@ -31,13 +32,15 @@ def validate(rom):
     raise ValueError(f'DekUI could not verify “{rom.name}”. {required}')
 
 
-def extract(rom, output, region='us'):
+def extract(rom, output, region='us', message_dir=None):
     # NCSD -> main NCCH -> standard IVFC level 3. Only required layout and message files are emitted.
     manifest = json.loads((RESOURCES / 'setup-fingerprints.json').read_text())
     wanted = {e['input'][6:] for e in manifest['files'] if e['input_root'] == 'original'}
     wanted.add('layout/Joker.Main.Play.gar')
-    names = ('eue', 'euf', 'eus', 'eug', 'eui') if region == 'eu' else ('use', 'usf', 'uss')
-    wanted.update(f'message/{region}/{name}.gmsg' for name in names)
+    message_dir = message_dir or region
+    names = {'eu': ('eue', 'euf', 'eus', 'eug', 'eui'),
+             'cn': ('jpj',)}.get(region, ('use', 'usf', 'uss'))
+    wanted.update(f'message/{message_dir}/{name}.gmsg' for name in names)
     with rom.open('rb') as stream:
         size = rom.stat().st_size
         def read(at, count):
@@ -79,7 +82,7 @@ def extract(rom, output, region='us'):
                 child = directory(child,path,depth+1)
             return sibling
         directory(0,'')
-        if found != wanted: raise ValueError('Required game layouts missing')
+        if found != wanted: raise ValueError('Required game layouts missing: ' + ', '.join(sorted(wanted - found)))
 
 
 def merge_qt_defaults(current, defaults):
@@ -225,7 +228,12 @@ def setup(root, restoration, selected_rom=None, copy_game=True, restored=False):
     layout_policy = layout_migration.policy(RESOURCES)
     revision = validate(rom)
     title = revision['program_id']
-    region = 'eu' if title == '0004000000125600' else 'us'
+    if title == '0004000000125600':
+        region, message_dir = 'eu', 'eu'
+    elif revision['main_partition_sha256'] == CN_HASH:
+        region, message_dir = 'cn', 'jp'
+    else:
+        region, message_dir = 'us', 'us'
     output = root/'user'
     if output.exists() and not restored: raise ValueError('user directory already exists; refusing to replace settings or saves')
     destination = root/'game/mm3d.cci'
@@ -236,7 +244,7 @@ def setup(root, restoration, selected_rom=None, copy_game=True, restored=False):
     installed_rom = False
     try:
         original = stage/'setup/original'
-        extract(rom, original, region)
+        extract(rom, original, region, message_dir)
         mod_root=stage/'load/mods'/title
         build(original,restoration,mod_root)
         write(stage, layout_migration.BASELINE, layout_migration.baseline(layout_policy))
@@ -277,3 +285,4 @@ if __name__ == '__main__':
     a=p.parse_args()
     try: print('Prepared:',setup(a.root,a.restoration))
     except (ValueError,OSError) as error: p.exit(1,str(error)+'\n')
+

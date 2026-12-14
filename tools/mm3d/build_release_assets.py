@@ -131,6 +131,11 @@ def build(original, restoration, output):
         # Expand native message storage from the user's verified game. Runtime
         # hooks select classic wording only when the corresponding option is on.
         messages = original / 'romfs/message'
+        if (messages / 'jp').is_dir():
+            # message/jp: keep the game's original dialogue; only
+            # the region-neutral assets above are written.
+            stage.rename(output)
+            return len(manifest['files'])
         if (messages / 'eu').is_dir():
             english, _, _ = prepare_owl((messages / 'eu/eue.gmsg').read_bytes(), language=16)
             write(stage, 'romfs/message/eu/eue.gmsg', ending_credit(english, 'eue'))
