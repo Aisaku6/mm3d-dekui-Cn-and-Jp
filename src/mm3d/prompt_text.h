@@ -5,34 +5,34 @@
 #include <string>
 #include <string_view>
 namespace MM3D::PromptText {
-struct Entry {std::string_view english,french,spanish,german,italian,chinese;};
+struct Entry {std::string_view english,french,spanish,german,italian,japanese;};
 inline constexpr std::array Entries{
-    Entry{"Change tab","Changer d'onglet","Cambiar pestaña","Reiter wechseln","Cambia scheda","切换菜单"},
-    Entry{"Confirm","Confirmer","Confirmar","Bestätigen","Conferma","确认"},
-    Entry{"Select","Choisir","Elegir","Wählen","Seleziona","选择"},
-    Entry{"Choose","Choisir","Elegir","Wählen","Scegli","选择"},
-    Entry{"Return","Retour","Volver","Zurück","Indietro","返回"},
-    Entry{"Equip to I","Assigner I","Asignar a I","I zuweisen","Assegna a I","装备到 I"},
-    Entry{"Equip to II","Assigner II","Asignar a II","II zuweisen","Assegna a II","装备到 II"},
-    Entry{"Items","Inventaire","Inventario","Inventar","Strumenti","道具"},
-    Entry{"Map","Carte","Mapa","Karte","Mappa","地图"},
-    Entry{"Zoom in","Zoom +","Acercar","Heranzoomen","Zoom +","详细"},
-    Entry{"Zoom out","Zoom -","Alejar","Wegzoomen","Zoom -","全体"},
-    Entry{"View schedule","Voir horaires","Ver horarios","Zeitplan ansehen","Vedi programmi","计划表"},
-    Entry{"View events","Voir l'historique","Ver eventos","Fälle ansehen","Vedi eventi","事件"},
-    Entry{"View map","Carte","Mapa","Karte ansehen","Vedi mappa","地图"},
-    Entry{"Set alarm","Alarme","Alarma","Wecker stellen","Imposta sveglia","闹钟"},
-    Entry{"Schedule details","Détails horaires","Detalles horario","Zeitplandetails","Dettagli programma","计划表详情"},
-    Entry{"Event details","Détails","Detalles suceso","Falldetails","Dettagli evento","事件详情"},
-    Entry{"Songs","Chants","Canciones","Lieder","Canzoni","乐谱"},
-    Entry{"Cancel","Annuler","Cancelar","Abbrechen","Annulla","取消"},
-    Entry{"Move map","Déplacer la carte","Mover mapa","Karte bewegen","Sposta mappa","移动地图"},
-    Entry{"Back","Retour","Volver","Zurück","Indietro","返回"},
-    Entry{"Move cursor","Déplacer","Mover cursor","Cursor bewegen","Sposta cursore","移动光标"},
+    Entry{"Change tab","Changer d'onglet","Cambiar pestaña","Reiter wechseln","Cambia scheda","ページ切替"},
+    Entry{"Confirm","Confirmer","Confirmar","Bestätigen","Conferma","けってい"},
+    Entry{"Select","Choisir","Elegir","Wählen","Seleziona","えらぶ"},
+    Entry{"Choose","Choisir","Elegir","Wählen","Scegli","えらぶ"},
+    Entry{"Return","Retour","Volver","Zurück","Indietro","もどる"},
+    Entry{"Equip to I","Assigner I","Asignar a I","I zuweisen","Assegna a I","Iへ装備"},
+    Entry{"Equip to II","Assigner II","Asignar a II","II zuweisen","Assegna a II","IIへ装備"},
+    Entry{"Items","Inventaire","Inventario","Inventar","Strumenti","アイテム"},
+    Entry{"Map","Carte","Mapa","Karte","Mappa","マップ"},
+    Entry{"Zoom in","Zoom +","Acercar","Heranzoomen","Zoom +","くわしく"},
+    Entry{"Zoom out","Zoom -","Alejar","Wegzoomen","Zoom -","ぜんたい"},
+    Entry{"View schedule","Voir horaires","Ver horarios","Zeitplan ansehen","Vedi programmi","よてい"},
+    Entry{"View events","Voir l'historique","Ver eventos","Fälle ansehen","Vedi eventi","じけん"},
+    Entry{"View map","Carte","Mapa","Karte ansehen","Vedi mappa","マップ"},
+    Entry{"Set alarm","Alarme","Alarma","Wecker stellen","Imposta sveglia","アラーム"},
+    Entry{"Schedule details","Détails horaires","Detalles horario","Zeitplandetails","Dettagli programma","よていの詳細"},
+    Entry{"Event details","Détails","Detalles suceso","Falldetails","Dettagli evento","じけんの詳細"},
+    Entry{"Songs","Chants","Canciones","Lieder","Canzoni","楽譜"},
+    Entry{"Cancel","Annuler","Cancelar","Abbrechen","Annulla","やめる"},
+    Entry{"Move map","Déplacer la carte","Mover mapa","Karte bewegen","Sposta mappa","マップを移動"},
+    Entry{"Back","Retour","Volver","Zurück","Indietro","もどる"},
+    Entry{"Move cursor","Déplacer","Mover cursor","Cursor bewegen","Sposta cursore","カーソルを移動"},
 };
 inline constexpr std::string_view Translate(unsigned language,const Entry& e) {
     switch (language) {
-    case 1: return e.chinese;
+    case 1: return e.japanese;
     case 4: return e.french;
     case 8: return e.spanish;
     case 0x20: return e.german;
