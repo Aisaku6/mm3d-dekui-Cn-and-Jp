@@ -19,7 +19,7 @@ MESSAGE_NAMES = ('use.gmsg', 'usf.gmsg', 'uss.gmsg')
 MESSAGE_HASHES = {'use.gmsg': '9ccf0e98960d76b7fb0c72be313a05a9403ddd948444959e49e21d55e5e23fe4', 'usf.gmsg': '651ce22f1687bf70065546aad86e9312307228ed5bf926afc0434633067260de', 'uss.gmsg': '71a6e0a15f43441f6f0076d7f61e98595892af6f48fc23a580b0c34a675b30e2'}
 MESSAGE_PATHS = tuple('load/mods/'+TITLE+'/romfs/message/us/'+n for n in MESSAGE_NAMES)
 EU_TITLE = '0004000000125600'
-CN_HASH = 'b253a25f5a520e5e49180df26a146feab7995b639911f89b6ef560bf28e2640c'
+JP_HASH = '49853033d1a0695ee847e2a217a8e611ed10f0833a3e3052730cb2effbdf177f'
 EU_MESSAGE_HASHES = {
     'eue.gmsg': '75d51a208dbf80b06f6a0748d1d9be9a01c5cdc31bf893195a5cf23e54395080',
     'euf.gmsg': '3d011821fd47fffd1dbbffdad2220b49ceb4c028e119d60c5cb223844011cd24',
@@ -207,8 +207,8 @@ def upgrade(root, rom, restoration):
     user = root/'user'
     with locked(user):
         revision = validate(rom)
-        if revision['main_partition_sha256'] == CN_HASH:
-            # Chinese-patched JP archive: upgrade only understands USA/EU message paths.
+        if revision['main_partition_sha256'] == JP_HASH:
+            # Japanese archive: upgrade only understands USA/EU message paths.
             return
         expected_rom = revision['main_partition_sha256']
         european = revision['program_id'] == EU_TITLE
