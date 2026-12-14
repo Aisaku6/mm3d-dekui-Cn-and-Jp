@@ -16,8 +16,8 @@
       "program_id": "00040000000D6E00",
       "remaster_version": 0,
       "main_partition_bytes": 654643200,
-      "main_partition_sha256": "b253a25f5a520e5e49180df26a146feab7995b639911f89b6ef560bf28e2640c",
-      "description": "Verified decrypted Chinese-patched Rev 1 main partition."
+      "main_partition_sha256": "49853033d1a0695ee847e2a217a8e611ed10f0833a3e3052730cb2effbdf177f",
+      "description": "Verified decrypted Japanese Rev 1 main partition."
     }
   ]
 }
