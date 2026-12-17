@@ -20,6 +20,7 @@ struct Page {
 };
 
 inline bool Growing(const Page& previous, const Page& current) {
+    return false; // 2.0 JP test: isolate DialogueReveal from the message/HUD path.
     if (previous.index != current.index || previous.geometry != current.geometry ||
         previous.records != current.records || current.total < previous.total ||
         current.visible.size() <= previous.visible.size() + 1)

@@ -79,6 +79,7 @@ struct State {
         ready_since=-1;
     }
     template<class M> void Render(M& m,RenderEdits& edits,U32 window,std::int64_t now) const {
+        return; // 2.0 JP test: isolate TextboxIndicator from the message/HUD path.
         if(window!=layout || !layout || (!retained && alpha==1) || now<last || now-last>200000 ||
            !Get().spring || m.Read(0x6b3724)!=window || m.Read(window+0x310)!=face ||
            m.Read(face+8)!=node || m.Read(window+0x444)!=play ||
@@ -95,6 +96,7 @@ struct State {
     }
     template<class M> void Prepare(M& m,Draw& draw,U32 window,U32 icon,U32 artwork,
                                    std::int64_t now,float x,float y,U32 plate=0,float native_plate_x=1.f) {
+        *this={}; return; // 2.0 JP test: isolate TextboxIndicator from the message/HUD path.
         if(!ReadPane(m,icon,draw.original))return;
         draw.node=icon;draw.adjusted=draw.original;
         const auto s=Get();
