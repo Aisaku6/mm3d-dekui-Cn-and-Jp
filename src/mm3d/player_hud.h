@@ -8,7 +8,6 @@
 #include "mm3d/native_minimap.h"
 #include "mm3d/native_startup.h"
 #include "mm3d/photo_capture.h"
-#include "mm3d/region.h"
 #include <span>
 namespace MM3D::PlayerHud {
 using namespace NativeInventory;
@@ -342,19 +341,10 @@ template<class M,class F> float ApplyFadeSteps(M& m,U32 game,bool hud_hidden,F& 
     const bool notice=KeepHudVisibleDuringMessage(m,message);
     // Take the minimap's step before overriding the direction for the other HUD groups.
     const float map_step=std::bit_cast<float>(notice?fp[12]:fp[11]);
-    const bool cruise=HideCruiseHud(m,message,hud_hidden);
     if(SlidingDoorTraversal(m,game) || MinigameResultActive(m,game) ||
        WaterValveSequenceActive(m,game) || HoneyDarlingPlatformRising(m,game) ||
        (message>=0x03fd && message<=0x0408) || // Town Shooting Gallery rules, records, results and retries.
-       cruise) {
-        if(cruise && message==0x09e3 &&
-           MM3D::Region::active_title.load() != MM3D::Region::USA &&
-           MM3D::Region::active_title.load() != MM3D::Region::Europe) {
-            const U32 hud_step=fp[11];
-            fp[11]=fp[12];
-            fp[12]=hud_step;
-        } else fp[11]=fp[12];
-    }
+       HideCruiseHud(m,message,hud_hidden))fp[11]=fp[12];
     else if(notice) {
         if(GameplayHudTransition(m,game))fp[11]=fp[12];
         else fp[12]=fp[11];
