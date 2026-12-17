@@ -8,8 +8,8 @@
 #include "mm3d/native_minimap.h"
 #include "mm3d/native_startup.h"
 #include "mm3d/photo_capture.h"
+#include "mm3d/region.h"
 #include <span>
-#include <cstdlib>
 namespace MM3D::PlayerHud {
 using namespace NativeInventory;
 using namespace HudAdjustments;
@@ -337,13 +337,6 @@ template<class M> bool HoneyDarlingPlatformRising(M& m,U32 game) {
     }
     return false;
 }
-inline int CruiseFadeTestMode() {
-    static const int mode=[] {
-        const char* value=std::getenv("DEKUI_CRUISE_FADE_TEST");
-        return value?std::atoi(value):0;
-    }();
-    return mode;
-}
 template<class M,class F> float ApplyFadeSteps(M& m,U32 game,bool hud_hidden,F& fp) {
     const U32 message=ActiveHudMessage(m,game);
     const bool notice=KeepHudVisibleDuringMessage(m,message);
@@ -354,12 +347,12 @@ template<class M,class F> float ApplyFadeSteps(M& m,U32 game,bool hud_hidden,F& 
        WaterValveSequenceActive(m,game) || HoneyDarlingPlatformRising(m,game) ||
        (message>=0x03fd && message<=0x0408) || // Town Shooting Gallery rules, records, results and retries.
        cruise) {
-        if(cruise && message==0x09e3) {
-            switch(CruiseFadeTestMode()) {
-            case 2: fp[12]=fp[11]; break;
-            case 3: break;
-            default: fp[11]=fp[12]; break;
-            }
+        if(cruise && message==0x09e3 &&
+           MM3D::Region::active_title.load() != MM3D::Region::USA &&
+           MM3D::Region::active_title.load() != MM3D::Region::Europe) {
+            const U32 hud_step=fp[11];
+            fp[11]=fp[12];
+            fp[12]=hud_step;
         } else fp[11]=fp[12];
     }
     else if(notice) {
