@@ -298,7 +298,7 @@ template<class M> bool HideCruiseHud(M& m,U32 message,bool hud_hidden) {
     // The native shutter checks this same flag before accepting a cruise photo.
     if(!(m.Read(PhotoCapture::ActiveSave+0x2c).value_or(0)&0x02000000))return false;
     // Follow the shared fade through the handoff out of Koume's multi-page greeting.
-    if(hud_hidden || message==0x09e3)return true;
+    if(hud_hidden)return true;
     const U32 phase=PhotoCapture::ShutterPhase(m);
     return phase>=1 && phase<=5; // Viewfinder, capture, preview and return.
 }
