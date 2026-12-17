@@ -43,8 +43,15 @@ template<class M> bool Apply(M& m,U32 self,U32 id) {
     Replacement localized{};
     auto return_text=ClassicOwlReturnText;
     auto return_hash=ClassicOwlReturnHash;
+    const bool localized_boat=id==0x09e3 &&
+        Region::active_title.load()==Region::Japan;
     const Replacement* replacement=nullptr;
-    for(const auto& r:Replacements)if(r.id==id){replacement=&r;break;}
+    if(localized_boat) {
+        const auto& list=JapaneseReplacements;
+        for(const auto& r:list)if(r.id==id){replacement=&r;break;}
+    } else {
+        for(const auto& r:Replacements)if(r.id==id){replacement=&r;break;}
+    }
     if(id==0x0c01) {
         replacement=&ClassicOwlReplacements[0];
         return_notice=ClassicSaving::resume_text_active.load();
@@ -66,10 +73,10 @@ template<class M> bool Apply(M& m,U32 self,U32 id) {
         const unsigned layout=active?(StickControls::enabled.load()?2:1):0;
         return EuropeanDialogue::Select(m,self,id,12,4*layout+ControlSwap::TextMode());
     }
-    if (archive == 0x10)
+    if (archive == 0x10 && !localized_boat)
         for (const auto& row : EuropeanEnglishOverrides)
             if (row.id == id) replacement = &row;
-    if(language!=2 && !notebook && !inline_button) {
+    if(language!=2 && !notebook && !inline_button && !localized_boat) {
         if(id==0xc01) {
             const ClassicLocalizedText::Dialogue* dialogue=nullptr;
             for(const auto& d:ClassicLocalizedText::Dialogues)if(d.language==language)dialogue=&d;
