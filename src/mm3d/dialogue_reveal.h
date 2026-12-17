@@ -8,6 +8,7 @@
 #include <memory>
 #include <optional>
 #include <vector>
+#include "mm3d/region.h"
 
 namespace MM3D::DialogueReveal {
 
@@ -20,7 +21,8 @@ struct Page {
 };
 
 inline bool Growing(const Page& previous, const Page& current) {
-    return false; // 2.0 JP test: isolate DialogueReveal from the message/HUD path.
+    if (MM3D::Region::active_title.load() != MM3D::Region::USA &&
+        MM3D::Region::active_title.load() != MM3D::Region::Europe) return false;
     if (previous.index != current.index || previous.geometry != current.geometry ||
         previous.records != current.records || current.total < previous.total ||
         current.visible.size() <= previous.visible.size() + 1)
