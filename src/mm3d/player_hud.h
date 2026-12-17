@@ -8,6 +8,7 @@
 #include "mm3d/native_minimap.h"
 #include "mm3d/native_startup.h"
 #include "mm3d/photo_capture.h"
+#include "mm3d/region.h"
 #include <span>
 namespace MM3D::PlayerHud {
 using namespace NativeInventory;
@@ -137,6 +138,8 @@ template<class M,class R> void UpdateCarrotVisibility(M& m,R& regs) {
 // action, nonessential, heart and timer groups.
 constexpr U32 FadeStepPC=0x7d4188, FadeStepWord=0xe3a0b000, FadeStepSVC=0xfff951;
 template<class M> bool FadeStepCodeMatches(M& m) {
+    if (MM3D::Region::active_title.load() != MM3D::Region::USA &&
+        MM3D::Region::active_title.load() != MM3D::Region::Europe) return false;
     return m.Read(FadeStepPC)==FadeStepWord && m.Read(0x7d417c)==0xed9f6a3bu &&
         m.Read(0x7d4180)==0xeddf5a3bu && m.Read(0x7d41e0)==0x0ef07a65u &&
         m.Read(0x7d41e4)==0x1ef07a46u && m.Read(0x7d4270)==std::bit_cast<U32>(-.125f) &&
