@@ -8,8 +8,8 @@
 #include "mm3d/native_minimap.h"
 #include "mm3d/native_startup.h"
 #include "mm3d/photo_capture.h"
-#include "mm3d/region.h"
 #include <span>
+#include <cstdlib>
 namespace MM3D::PlayerHud {
 using namespace NativeInventory;
 using namespace HudAdjustments;
@@ -138,8 +138,6 @@ template<class M,class R> void UpdateCarrotVisibility(M& m,R& regs) {
 // action, nonessential, heart and timer groups.
 constexpr U32 FadeStepPC=0x7d4188, FadeStepWord=0xe3a0b000, FadeStepSVC=0xfff951;
 template<class M> bool FadeStepCodeMatches(M& m) {
-    if (MM3D::Region::active_title.load() != MM3D::Region::USA &&
-        MM3D::Region::active_title.load() != MM3D::Region::Europe) return false;
     return m.Read(FadeStepPC)==FadeStepWord && m.Read(0x7d417c)==0xed9f6a3bu &&
         m.Read(0x7d4180)==0xeddf5a3bu && m.Read(0x7d41e0)==0x0ef07a65u &&
         m.Read(0x7d41e4)==0x1ef07a46u && m.Read(0x7d4270)==std::bit_cast<U32>(-.125f) &&
@@ -339,15 +337,31 @@ template<class M> bool HoneyDarlingPlatformRising(M& m,U32 game) {
     }
     return false;
 }
+inline int CruiseFadeTestMode() {
+    static const int mode=[] {
+        const char* value=std::getenv("DEKUI_CRUISE_FADE_TEST");
+        return value?std::atoi(value):0;
+    }();
+    return mode;
+}
 template<class M,class F> float ApplyFadeSteps(M& m,U32 game,bool hud_hidden,F& fp) {
     const U32 message=ActiveHudMessage(m,game);
     const bool notice=KeepHudVisibleDuringMessage(m,message);
     // Take the minimap's step before overriding the direction for the other HUD groups.
     const float map_step=std::bit_cast<float>(notice?fp[12]:fp[11]);
+    const bool cruise=HideCruiseHud(m,message,hud_hidden);
     if(SlidingDoorTraversal(m,game) || MinigameResultActive(m,game) ||
        WaterValveSequenceActive(m,game) || HoneyDarlingPlatformRising(m,game) ||
        (message>=0x03fd && message<=0x0408) || // Town Shooting Gallery rules, records, results and retries.
-       HideCruiseHud(m,message,hud_hidden))fp[11]=fp[12];
+       cruise) {
+        if(cruise && message==0x09e3) {
+            switch(CruiseFadeTestMode()) {
+            case 2: fp[12]=fp[11]; break;
+            case 3: break;
+            default: fp[11]=fp[12]; break;
+            }
+        } else fp[11]=fp[12];
+    }
     else if(notice) {
         if(GameplayHudTransition(m,game))fp[11]=fp[12];
         else fp[12]=fp[11];
