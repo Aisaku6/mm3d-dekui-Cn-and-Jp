@@ -47,8 +47,16 @@ template<class M> bool Apply(M& m,U32 self,U32 id) {
         Region::active_title.load()==Region::Japan;
     const Replacement* replacement=nullptr;
     if(localized_boat) {
-        const auto& list=JapaneseReplacements;
-        for(const auto& r:list)if(r.id==id){replacement=&r;break;}
+        for(const auto& r:JapaneseReplacements)if(r.id==id) {
+            localized.id=r.id;
+            localized.size=r.size;
+            localized.hash=r.hash;
+            localized.text=std::string_view(r.text,r.size);
+            localized.original=std::string_view(r.original,r.size);
+            localized.edited_hash=r.edited_hash;
+            replacement=&localized;
+            break;
+        }
     } else {
         for(const auto& r:Replacements)if(r.id==id){replacement=&r;break;}
     }
