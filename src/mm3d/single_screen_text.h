@@ -43,8 +43,25 @@ template<class M> bool Apply(M& m,U32 self,U32 id) {
     Replacement localized{};
     auto return_text=ClassicOwlReturnText;
     auto return_hash=ClassicOwlReturnHash;
+    const bool chinese=Region::active_title.load()==Region::China;
+    bool localized_message=false;
     const Replacement* replacement=nullptr;
-    for(const auto& r:Replacements)if(r.id==id){replacement=&r;break;}
+    if(chinese) {
+        for(const auto& r:ChineseReplacements)if(r.id==id) {
+            localized.id=r.id;
+            localized.size=r.size;
+            localized.hash=r.hash;
+            localized.text=r.text;
+            localized.original=r.original;
+            localized.edited_hash=r.edited_hash;
+            replacement=&localized;
+            localized_message=true;
+            break;
+        }
+    }
+    if(!replacement) {
+        for(const auto& r:Replacements)if(r.id==id){replacement=&r;break;}
+    }
     if(id==0x0c01) {
         replacement=&ClassicOwlReplacements[0];
         return_notice=ClassicSaving::resume_text_active.load();
@@ -66,10 +83,10 @@ template<class M> bool Apply(M& m,U32 self,U32 id) {
         const unsigned layout=active?(StickControls::enabled.load()?2:1):0;
         return EuropeanDialogue::Select(m,self,id,12,4*layout+ControlSwap::TextMode());
     }
-    if (archive == 0x10)
+    if (archive == 0x10 && !localized_message)
         for (const auto& row : EuropeanEnglishOverrides)
             if (row.id == id) replacement = &row;
-    if(language!=2 && !notebook && !inline_button) {
+    if(language!=2 && !notebook && !inline_button && !localized_message) {
         if(id==0xc01) {
             const ClassicLocalizedText::Dialogue* dialogue=nullptr;
             for(const auto& d:ClassicLocalizedText::Dialogues)if(d.language==language)dialogue=&d;
@@ -162,7 +179,10 @@ template<class M> bool Apply(M& m,U32 self,U32 id) {
                     recognized=hash==ControlSwap::Hash(ControlSwap::PhysicalText(source,mode,*length),*length);
             if(!recognized)return false;
         }
-        if(current==desired)return true;
+        // Test-only: for localized CN entries, perform the rewrite even when
+        // the bytes are already identical. This tests the write action itself
+        // without changing visible text.
+        if(current==desired && !localized_message)return true;
         for(auto w:writes) {
             if(w.at<end && w.at+4>start) {
                 for(U32 pos=std::max(start,w.at);pos<std::min(end,w.at+4);++pos) {
@@ -177,3 +197,4 @@ template<class M> bool Apply(M& m,U32 self,U32 id) {
     return false;
 }
 }
+
