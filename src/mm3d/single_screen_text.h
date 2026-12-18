@@ -51,8 +51,8 @@ template<class M> bool Apply(M& m,U32 self,U32 id) {
             localized.id=r.id;
             localized.size=r.size;
             localized.hash=r.hash;
-            localized.text=std::string_view(r.text,r.size);
-            localized.original=std::string_view(r.original,r.size);
+            localized.text=r.text;
+            localized.original=r.original;
             localized.edited_hash=r.edited_hash;
             replacement=&localized;
             break;
